@@ -1,13 +1,18 @@
 package io.github.sakurajima336.dsh_app
 
+import android.Manifest
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
@@ -16,27 +21,22 @@ import android.view.ViewGroup
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
-import io.flutter.embedding.engine.dart.DartExecutor
 import io.flutter.plugin.common.MethodChannel
-import io.github.sakurajima336.dsh_app.files.FilesPlugin
+import io.github.sakurajima336.dsh_app.companion.CompanionAssistant
 import io.github.sakurajima336.dsh_app.launch.LaunchScreen
 import io.github.sakurajima336.dsh_app.launch.LaunchThemeSync
-import io.github.sakurajima336.dsh_app.links.LinksPlugin
-import io.github.sakurajima336.dsh_app.notify.NotifyPlugin
-import io.github.sakurajima336.dsh_app.phone.PhonePlugin
+import io.github.sakurajima336.dsh_app.remote.RemoteBackgroundService
 import io.github.sakurajima336.dsh_app.runtime.AndroidBackgroundProtection
 import io.github.sakurajima336.dsh_app.runtime.LaunchStart
-import io.github.sakurajima336.dsh_app.runtime.RuntimePlugin
-import io.github.sakurajima336.dsh_app.share.SharePlugin
-import io.github.sakurajima336.dsh_app.shortcuts.ShortcutsPlugin
 import io.github.sakurajima336.dsh_app.text.CachedTextActions
-import io.github.sakurajima336.dsh_app.update.UpdatePlugin
-import io.github.sakurajima336.dsh_app.voice.VoicePlugin
 import java.lang.ref.WeakReference
 import java.util.TimeZone
 
 class MainActivity : FlutterActivity() {
     private var appChannel: MethodChannel? = null
+    private val assistantMain = Handler(Looper.getMainLooper())
+    private var assistantYield: MethodChannel.Result? = null
+    private val assistantYieldTimeout = Runnable { finishAssistantYield(false) }
 
     /** The selection toolbar's text actions, asked of the engine once (see [CachedTextActions]). */
     private var textActions: CachedTextActions? = null
@@ -46,45 +46,13 @@ class MainActivity : FlutterActivity() {
      * Dart running, and with it the event subscriptions behind turn-finished / needs-you
      * notifications. Plugins are registered once, with the engine.
      */
-    override fun provideFlutterEngine(context: Context): FlutterEngine {
-        val cache = FlutterEngineCache.getInstance()
-        cache.get(ENGINE_ID)?.let { return it }
-        return FlutterEngine(applicationContext).also { engine ->
-            engine.plugins.add(RuntimePlugin())
-            engine.plugins.add(PhonePlugin())
-            engine.plugins.add(NotifyPlugin())
-            engine.plugins.add(FilesPlugin())
-            engine.plugins.add(LinksPlugin())
-            engine.plugins.add(UpdatePlugin())
-            engine.plugins.add(VoicePlugin())
-            engine.plugins.add(SharePlugin())
-            engine.plugins.add(ShortcutsPlugin())
-            engine.plugins.add(io.github.sakurajima336.dsh_app.diagnostics.DiagnosticsPlugin())
-            engine.plugins.add(io.github.sakurajima336.dsh_app.media.MediaPlugin())
-            engine.plugins.add(io.github.sakurajima336.dsh_app.media.MediaVideoPlugin())
-            engine.plugins.add(io.github.sakurajima336.dsh_app.icons.LauncherIconPlugin())
-            engine.plugins.add(io.github.sakurajima336.dsh_app.theme.DynamicColorPlugin())
-            engine.plugins.add(io.github.sakurajima336.dsh_app.performance.PerformancePlugin())
-            engine.plugins.add(io.github.sakurajima336.dsh_app.pet.PetOverlayPlugin())
-            engine.plugins.add(io.github.sakurajima336.dsh_app.islands.IslandsPlugin())
-            engine.plugins.add(io.github.sakurajima336.dsh_app.nativemedia.NativeMediaPlugin())
-            engine.plugins.add(io.github.sakurajima336.dsh_app.nativefiles.NativeFilesPlugin())
-            engine.plugins.add(io.github.sakurajima336.dsh_app.web.WebFilesPlugin())
-            engine.plugins.add(io.github.sakurajima336.dsh_app.launch.LaunchPlugin())
-            engine.plugins.add(io.github.sakurajima336.dsh_app.launch.LaunchClipPlugin())
-            engine.plugins.add(io.github.sakurajima336.dsh_app.icons.PictureShortcutPlugin())
-            engine.plugins.add(io.github.sakurajima336.dsh_app.usage.UsagePlugin())
-            engine.plugins.add(io.github.sakurajima336.dsh_app.companion.CompanionVoicePlugin())
-            engine.plugins.add(io.github.sakurajima336.dsh_app.speech.SpeechPlugin())
-            engine.plugins.add(io.github.sakurajima336.dsh_app.companion.CompanionWidgetPlugin())
-            engine.plugins.add(io.github.sakurajima336.dsh_app.companion.CompanionReminderPlugin())
-            engine.plugins.add(io.github.sakurajima336.dsh_app.companion.CompanionMapPlugin())
-            engine.plugins.add(io.github.sakurajima336.dsh_app.companion.CompanionEmbeddingPlugin())
-            engine.plugins.add(io.github.sakurajima336.dsh_app.burnin.BurnInGuardPlugin())
-            engine.dartExecutor.executeDartEntrypoint(DartExecutor.DartEntrypoint.createDefault())
-            cache.put(ENGINE_ID, engine)
+    override fun provideFlutterEngine(context: Context): FlutterEngine =
+        DshFlutterEngine.getOrCreate(context).also { engine ->
+            // fork: 防烧屏原生悬浮窗插件，上游没有；getOrCreate 返回缓存引擎，
+            // provideFlutterEngine 在 Activity 重建时可能再调一次，has() 避免重复注册。
+            val burnIn = io.github.sakurajima336.dsh_app.burnin.BurnInGuardPlugin::class.java
+            if (!engine.plugins.has(burnIn)) engine.plugins.add(io.github.sakurajima336.dsh_app.burnin.BurnInGuardPlugin())
         }
-    }
 
     override fun shouldDestroyEngineWithHost(): Boolean = false
 
@@ -132,16 +100,20 @@ class MainActivity : FlutterActivity() {
 
     override fun onStart() {
         super.onStart()
+        RemoteBackgroundService.onHostStarted(applicationContext)
         AndroidBackgroundProtection.get(this).setAppVisible(true)
     }
 
     override fun onStop() {
+        RemoteBackgroundService.onHostStopped()
         AndroidBackgroundProtection.get(this).setAppVisible(false)
         super.onStop()
+        finishAssistantYield(true)
     }
 
     override fun onResume() {
         super.onResume()
+        io.github.sakurajima336.dsh_app.companion.CompanionNotices.get(this).refreshBinding()
         io.github.sakurajima336.dsh_app.phone.background.BackgroundControl.get(applicationContext).restoreKeptChannel()
         inForeground = true
         // Another app may have been changed meanwhile.
@@ -210,6 +182,12 @@ class MainActivity : FlutterActivity() {
         super.onPause()
     }
 
+    private fun finishAssistantYield(stopped: Boolean) {
+        assistantMain.removeCallbacks(assistantYieldTimeout)
+        assistantYield?.success(stopped)
+        assistantYield = null
+    }
+
     /** Per activity: the handler acts on this activity, so it goes with it (see [cleanUpFlutterEngine]). */
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -218,6 +196,33 @@ class MainActivity : FlutterActivity() {
         appChannel!!.setMethodCallHandler { call, result ->
             when (call.method) {
                 "getTimeZoneId" -> result.success(TimeZone.getDefault().id)
+                "companionAssistantStatus" -> result.success(mapOf(
+                    "selected" to CompanionAssistant.selected(this),
+                    "sharePage" to CompanionAssistant.sharePage(this),
+                    "calendarAllowed" to (checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED),
+                ))
+                "requestCompanionCalendar" -> {
+                    requestPermissions(arrayOf(Manifest.permission.READ_CALENDAR), CALENDAR_PERMISSION_REQUEST)
+                    result.success(null)
+                }
+                "openCompanionPermissions" -> {
+                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+                    result.success(null)
+                }
+                "configureCompanionAssistantPage" -> {
+                    CompanionAssistant.setSharePage(this, call.arguments as Boolean)
+                    result.success(null)
+                }
+                "openCompanionAssistantSettings" -> result.success(CompanionAssistant.openSettings(this))
+                "yieldCompanionAssistant" -> {
+                    if (!inForeground) {
+                        result.success(true)
+                    } else {
+                        assistantYield = result
+                        if (moveTaskToBack(true)) assistantMain.postDelayed(assistantYieldTimeout, 2_000)
+                        else finishAssistantYield(false)
+                    }
+                }
                 "initializePairingScanner" -> {
                     try {
                         io.github.sakurajima336.dsh_app.mlkit.MlKitRuntime.initialize(applicationContext)
@@ -254,6 +259,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        finishAssistantYield(false)
         appChannel?.setMethodCallHandler(null)
         appChannel = null
         textActions = null
@@ -269,6 +275,7 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val ENGINE_ID = "dsh-main"
+        private const val CALENDAR_PERMISSION_REQUEST = 441
 
         /** 设置 › 性能 › 刷新率; the Flutter side owns the stored choice. */
         private var refreshMode = "auto"

@@ -7,9 +7,15 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'companion/companion_initiative_owner.dart' show companionInitiativeProvider;
+import 'companion/companion_always_on.dart' show companionAlwaysOnOwnerProvider;
+import 'companion/companion_residency.dart' show companionResidencyProvider;
+import 'companion/companion_state.dart' show companionPhoneSessionsBridgeProvider;
+import 'pets/pet_overlay_bridge.dart' show petOverlayBridgeProvider;
+import 'pets/pet_sheets.dart';
 import 'l10n/l10n.dart';
 import 'performance/performance_state.dart';
 import 'performance/refresh_rate.dart';
+import 'remote/remote_background.dart';
 import 'state/app_info.dart';
 import 'state/appearance_state.dart';
 import 'state/locale_state.dart';
@@ -20,6 +26,7 @@ import 'ui/chat/dsh_ui/dsh_ui_model.dart' show DshUiAppAccent;
 import 'ui/chat/run_info.dart' show runActivityProvider;
 import 'ui/common/keyboard_motion.dart';
 import 'ui/common/side_insets.dart';
+import 'ui/fx/bot_avatar/bot_avatar.dart' show BotAvatar;
 import 'ui/launch/launch_overlay.dart';
 import 'ui/shell/root_gate.dart';
 import 'ui/theme/theme.dart';
@@ -102,6 +109,14 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
     setState(() {});
     // Android re-registers the notification channels under the new language.
     unawaited(ref.read(notifyChannelProvider).status());
+  }
+
+  /// Decoded pet sheets nobody pins and cached avatar stills go, as Flutter's
+  /// own image cache does.
+  @override
+  void didHaveMemoryPressure() {
+    PetSheets.instance.trim();
+    BotAvatar.clearStillCache();
   }
 
   /// The system's remove-animations setting changed while the app was open: page
@@ -191,6 +206,11 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(companionAlwaysOnOwnerProvider);
+    if (widget.home == null) ref.watch(remoteBackgroundProvider);
+    // Only Android's native phone control knows her sessions.
+    if (Platform.isAndroid) ref.watch(companionPhoneSessionsBridgeProvider);
+    if (ref.watch(companionResidencyProvider).enabled) ref.watch(petOverlayBridgeProvider);
     // 刷新率设置改动时告诉原生;setMode 对同一个值不做任何事。
     unawaited(RefreshRateService.instance.setMode(ref.watch(performancePrefsProvider.select((p) => p.refreshRate))));
     final themeMode = ref.watch(uiThemeModeProvider.select((s) => s.value));

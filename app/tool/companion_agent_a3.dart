@@ -1,9 +1,11 @@
 // Manual Android entry point. Not a test and never registered in CI.
-// The launcher writes one private configuration over adb stdin; no compiled key.
+// Only a public claim commitment goes to bootstrap; secret and key stay in memory.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
+import 'package:crypto/crypto.dart' as crypto;
 import 'package:dsh_app/companion/companion_agent.dart';
 import 'package:dsh_app/companion/companion_agent_task_tools.dart';
 import 'package:dsh_app/companion/companion_agent_task_ui.dart';
@@ -41,6 +43,7 @@ class _ReplayPage extends StatefulWidget {
 class _ReplayPageState extends State<_ReplayPage> {
   String status = 'Preparing the manual replay…';
   _Replay? replay;
+  HttpClient? configurationClient;
   bool cancelled = false;
   @override
   void initState() {
@@ -51,8 +54,11 @@ class _ReplayPageState extends State<_ReplayPage> {
   Future<void> start() async {
     if (!mounted || cancelled) return;
     try {
+      final random = math.Random.secure();
+      final claimSecret = base64UrlEncode(List<int>.generate(32, (_) => random.nextInt(256)));
       final file = File('${Directory.systemTemp.path}/dsh-a3-config.json');
-      debugPrint('A3_CONFIG_READY:${jsonEncode({'path': file.path})}');
+      final ready = {'path': file.path, 'claimHash': crypto.sha256.convert(utf8.encode(claimSecret)).toString()};
+      debugPrint('A3_CONFIG_READY:${jsonEncode(ready)}');
       late final Map<String, Object?> config;
       try {
         final waiting = Stopwatch()..start();
@@ -69,20 +75,66 @@ class _ReplayPageState extends State<_ReplayPage> {
         if (await file.exists()) await file.delete();
       }
       if (!mounted || cancelled) return;
+      config['key'] = await takeKey(config, claimSecret);
+      if (!mounted || cancelled) return;
       replay = _Replay(config, (value) {
         if (mounted) setState(() => status = value);
       });
       await replay!.run();
     } on Object {
+      if (!mounted || cancelled) return;
       if (mounted) setState(() => status = 'ENV_UNAVAILABLE: manual configuration or device capability');
       // Configuration, key, response body and request headers never reach stdout.
       debugPrint('A3_ENV_UNAVAILABLE');
     }
   }
 
+  Future<String> takeKey(Map<String, Object?> config, String claimSecret) async {
+    final handoff = Map<String, Object?>.from(config.remove('keyHandoff')! as Map);
+    final port = handoff['port'];
+    if (port is! int ||
+        port < 1 ||
+        port > 65535 ||
+        handoff['claimHash'] != crypto.sha256.convert(utf8.encode(claimSecret)).toString()) {
+      throw StateError('Invalid local key handoff');
+    }
+    final client = HttpClient()
+      ..findProxy = ((_) => 'DIRECT')
+      ..connectionTimeout = const Duration(seconds: 5);
+    configurationClient = client;
+    try {
+      return await (() async {
+        if (!mounted || cancelled) throw StateError('Manual configuration stopped');
+        final request = await client.postUrl(Uri(scheme: 'http', host: '127.0.0.1', port: port, path: '/a3-key'));
+        request.followRedirects = false;
+        request.contentLength = 0;
+        request.headers.set('X-DSH-A3-Token', claimSecret);
+        if (!mounted || cancelled) throw StateError('Manual configuration stopped');
+        final response = await request.close();
+        if (response.statusCode != HttpStatus.ok) throw StateError('Local key handoff failed');
+        final data = Map<String, Object?>.from(jsonDecode(await response.transform(utf8.decoder).join()) as Map);
+        final key = data['key'];
+        if (!mounted || cancelled || data['runId'] != config['runId'] || key is! String || key.trim().isEmpty) {
+          throw StateError('Local key handoff was not current');
+        }
+        return key;
+      })().timeout(
+        const Duration(seconds: 15),
+        onTimeout: () {
+          client.close(force: true);
+          throw TimeoutException('Local key handoff expired');
+        },
+      );
+    } finally {
+      client.close(force: true);
+      if (identical(configurationClient, client)) configurationClient = null;
+    }
+  }
+
   @override
   void dispose() {
     cancelled = true;
+    configurationClient?.close(force: true);
     if (replay == null) debugPrint('A3_STOPPED_BEFORE_START');
     replay?.stop();
     super.dispose();
@@ -103,6 +155,7 @@ class _ReplayPageState extends State<_ReplayPage> {
           FilledButton(
             onPressed: () {
               cancelled = true;
+              configurationClient?.close(force: true);
               if (replay == null) {
                 debugPrint('A3_STOPPED_BEFORE_START');
                 setState(() => status = 'Stopped before model replay started.');
@@ -487,7 +540,12 @@ class _Replay {
           isCurrent: isTurnCurrent,
           onCommitted: currentAgent.confirmControlRevision,
           forgottenNotice: '已忘记。',
-          semanticRecall: (query) => memory.recallIds(query, characterId: role, isCurrent: isTurnCurrent),
+          semanticRecall: (query) => memory.recallIds(
+            query,
+            explicitUserInput: source['text']! as String,
+            characterId: role,
+            isCurrent: isTurnCurrent,
+          ),
         );
         final taskTools = CompanionAgentTaskTools(
           memoryTools: tools,
