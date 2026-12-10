@@ -82,8 +82,11 @@ void main() {
     await controller.ready;
     await controller.check();
     final (url, headers) = http.requests.first;
-    expect(url.toString(), _feed);
-    expect(headers['user-agent'], _agent);
+    // The fork has no beta channel by default, so the first request goes to
+    // the GitHub manifest — and the versioned agent goes nowhere: only the
+    // beta channel ever hears it (see the test above).
+    expect(url.toString(), githubLatestAsset(updateManifestName).toString());
+    expect(headers['user-agent'], isNull);
   });
 
   test('on the wire: the channel\'s agent replaces the default, and nothing else changes', () async {
