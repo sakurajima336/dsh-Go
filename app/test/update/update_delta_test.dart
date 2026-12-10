@@ -31,6 +31,7 @@ const _feed = 'https://dl.dshtui.com/update.json';
 const _dl = 'https://dl.dshtui.com/download/1.2.0';
 const _github = 'https://github.com/sakurajima336/dsh-go/releases/download/v1.2.0';
 
+
 final _old = utf8.encode('PK the installed 1.0.0, ${'resources ' * 300}${'classes ' * 300}');
 final _new = [..._old.sublist(0, 2000), ...utf8.encode('the 1.2.0 code'), ..._old.sublist(2400)];
 final _patch = deltaPatch(_old, _new, [
@@ -129,7 +130,7 @@ void main() {
     state = c.read(appUpdateProvider);
     expect(state.task, UpdateTaskPhase.ready);
     expect(state.total, _patch.length);
-    expect(state.source, 'dl.dshtui.com');
+    expect(state.source, 'dl.chimneys.ai');
     expect(built().readAsBytesSync(), _new);
     expect(downloads().listSync().map((f) => f.uri.pathSegments.last), [_apk], reason: 'the patch is gone');
     expect(asked(_apk), isEmpty);

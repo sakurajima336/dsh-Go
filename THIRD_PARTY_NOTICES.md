@@ -317,6 +317,31 @@ Libraries.dev metal-fx, translated to Flutter GLSL.
 | 用途 | 代码字体，随 App 分发，也注入网页版 |
 | 文件 | `app/assets/fonts/JetBrainsMono-*.ttf` |
 
+### KayKit: Furniture Bits (1.0)（CC0 1.0 Public Domain）
+
+| 项 | 内容 |
+|---|---|
+| 项目 | KayKit: Furniture Bits (1.0)，https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0 （提交 `96d5930a8dbdb363409bbc2d3341718b00e17c9c`） |
+| 作者 | Kay Lousberg（https://www.kaylousberg.com ） |
+| 许可 | CC0 1.0 Universal（Public Domain Dedication，https://creativecommons.org/publicdomain/zero/1.0/ ）；上游 `LICENSE.txt` 原文存于 `app/assets/licenses/kaykit-furniture-bits.txt` |
+| 用途 | 鲸屿 3D 微缩盒庭（`app/assets/whale_island/index.html`）的室内家具 `.gltf` 模型素材 |
+
+- 来源与打包：`tooling/whale-island/pack_kaykit.mjs` 从上游仓库选取精选室内家具 `.gltf` 模型与贴图，离线打入静态单文件 `app/assets/whale_island/index.html`；原始模型仓库不直接提交进本仓库。
+- 本地改动：运行时按鲸屿 DNA 的 `theme` 与 `accentPalette` 对材质色盘与 PBR 贴图进行程序化重染与粗糙度/法线微调，保留上游几何造型。
+- 条款兼容性：CC0 1.0 Public Domain 允许在个人、教育和商业项目中自由使用、修改并随本项目（AGPL-3.0）及 App 资产再分发，不强制署名；本文件与 `app/assets/licenses/kaykit-furniture-bits.txt` 仍保留作者致谢与上游原始许可文件全文。
+
+### Three.js（MIT）
+
+| 项 | 内容 |
+|---|---|
+| 项目 | Three.js，https://threejs.org （https://github.com/mrdoob/three.js ，npm 包 `three`，锁定版本见 `tooling/whale-island/package.json`） |
+| 版权人 | Copyright © 2010-2026 three.js authors |
+| 许可 | MIT（全文见文末「MIT License」） |
+| 用途 | 鲸屿 3D 微缩盒庭（`app/assets/whale_island/index.html`）的 WebGL2 渲染内核与 `three/addons` 组件（`OrbitControls`、`GLTFLoader`、`EffectComposer`、`RenderPass`、`UnrealBloomPass`、`OutputPass`、`RoomEnvironment` 等） |
+
+- 打包方式：`tooling/whale-island/build.mjs` 从 `tooling/whale-island/package.json` 锁定的 `three` npm 包离线打包进单文件 `app/assets/whale_island/index.html`（零外网 CDN 请求）；未修改 Three.js 源码，仅按需 tree-shake 打包。
+- 条款兼容性：MIT 与本项目 AGPL-3.0 兼容；发行前须核对打包产物中的 `three` 锁定版本与本声明一致，并按 `app/lib/ui/common/third_party_licenses.dart` 的约定同步 App 内「开源许可」页登记。
+
 ## 三、随 App 分发的原生库
 
 以下库作为 Gradle 依赖打包进 APK，未复制进源码。
@@ -330,6 +355,7 @@ Libraries.dev metal-fx, translated to Flutter GLSL.
 | Bouncy Castle（`bcprov`、`bcpkix-jdk15to18`） | 1.81 | Bouncy Castle Licence（MIT 条款） | Copyright (c) 2000-2023 The Legion of the Bouncy Castle Inc. | 自签名 ADB 客户端证书 |
 | XZ for Java（`org.tukaani:xz`） | 1.10 | 0BSD | Copyright (C) The XZ for Java authors and contributors | 解压 `.tar.xz` 运行时包 |
 | AndroidX WebKit | 1.15.0 | Apache-2.0 | The Android Open Source Project | 网页插件的深色模式 |
+| AndroidX Media3（`androidx.media3:media3-exoplayer`） | 1.8.0 | Apache-2.0 | The Android Open Source Project | 自定义启动视频和视频壁纸的播放（壁纸无缝循环） |
 | flutter_webrtc（pub 包，含 Android 插件代码） | 1.6.3 | MIT；其 NOTICE 另含 react-native-webrtc（MIT，Copyright (c) 2015 Howard Yang）与 `SimulcastVideoEncoderFactoryWrapper.kt`（Apache-2.0，Copyright 2017, Lyo Kato；Copyright 2017-2021, Shiguredo Inc.），原文见文末 | Copyright (c) 2018 湖北捷智云技术有限公司 | DSH Remote 直连（P2P / TURN）的 DataChannel；只用数据通道，不碰麦克风、摄像头和音频会话 |
 | WebRTC Android SDK（`io.github.webrtc-sdk:android`，libwebrtc m150） | 150.7871.04 | BSD-3-Clause，另附 Google 的专利授权（PATENTS） | Copyright (c) 2011, The WebRTC project authors | flutter_webrtc 的原生 WebRTC（`libjingle_peerconnection_so.so`，每个 ABI 一份） |
 | AudioSwitch（`com.github.davidliu:audioswitch`，twilio/audioswitch 的分支） | `039a35aefab7747c557242fa216c9ea11743b604` | Apache-2.0 | Copyright 2020 Twilio, inc. | flutter_webrtc 的音频路由依赖；DSH Go 不建音频轨，不会启用 |
@@ -495,6 +521,7 @@ Copyright (c) 2023 Phosphor Icons                              (Phosphor Icons)
 Copyright (c) 2021 RikkaW                                      (Shizuku-API)
 Copyright (c) 2018 湖北捷智云技术有限公司                        (flutter_webrtc)
 Copyright (c) 2015 Howard Yang                                 (react-native-webrtc)
+Copyright © 2010-2026 three.js authors                         (Three.js)
 ```
 
 discourse-emojis 上游未附 LICENSE 文件与版权行，按其 gemspec 声明的 MIT 使用。
@@ -523,7 +550,7 @@ SOFTWARE.
 
 ### Apache License 2.0
 
-适用于 DS Bot、Material Icons、libadb-android、Conscrypt、AndroidX WebKit。
+适用于 DS Bot、Material Icons、libadb-android、Conscrypt、AndroidX WebKit、AndroidX Media3。
 
 ```text
                                  Apache License
@@ -1006,6 +1033,7 @@ of the date such litigation is filed.
 ### 其他许可证
 
 - SIL Open Font License 1.1：`app/assets/fonts/OFL.txt`
+- CC0 1.0 Universal（KayKit: Furniture Bits (1.0)）：https://creativecommons.org/publicdomain/zero/1.0/ ；上游原始声明全文随 App 资产存放于 `app/assets/licenses/kaykit-furniture-bits.txt`
 - GNU LGPL-3.0（spake2-android、libtalloc）：https://www.gnu.org/licenses/lgpl-3.0.txt ；它以 GNU GPL-3.0 为基础，两份全文一并附在 App 内许可页的 spake2-android 条目里：https://www.gnu.org/licenses/gpl-3.0.txt
 - GNU GPL-2.0（proot）：随 APK 附带于 `assets/runtime/licenses/proot-COPYING.txt`
 

@@ -71,7 +71,7 @@ export function validateCatalog(index: unknown, sidecar: unknown): sidecar is Si
       typeof p.version !== 'string' ||
       !VERSION.test(p.version) ||
       version.version !== p.version ||
-      !['official', 'community'].includes(String(p.tier)) ||
+      (p.tier !== 'official' && p.tier !== 'community') ||
       !localized(p.title) ||
       !localized(p.summary) ||
       !record(p.dshGo) ||
@@ -180,7 +180,7 @@ async function fetchCatalog(base: string): Promise<Snapshot> {
   const [index, sidecar] = await Promise.all(
     ['index.json', 'dsh-go.json'].map(async (file) =>
       body(await fetch(base + file, {
-        headers: { Accept: 'application/json', 'User-Agent': 'dshgo-share (+https://go.dshtui.com)' },
+        headers: { Accept: 'application/json', 'User-Agent': 'dshgo-share (+https://go.chimneys.ai)' },
         // workerd rejects 'error'; manual + body() rejects every 3xx without following it.
         redirect: 'manual',
         signal: AbortSignal.timeout(10_000),
@@ -248,8 +248,8 @@ async function catalog(env: Env, ctx: Ctx): Promise<{ value: Snapshot; stale: bo
 /** The cron (wrangler.jsonc, every 10 minutes): a fresh valid catalog onto
  *  the public bucket, market/index.json and market/dsh-go.json, where apps
  *  read it without the Worker (DL_BASE_URL, docs/design/plugin-market.md §3),
- *  and into the snapshot the /market/ routes serve. A failure leaves both as
- *  they were. */
+ *  and into the snapshot the /market/ routes serve. Fetch or validation failure
+ *  returns before publishing; bucket and snapshot writes are independent. */
 export async function publishMarket(env: Env): Promise<void> {
   const base = marketSource(env);
   let value: Snapshot;
@@ -315,7 +315,8 @@ export async function market(request: Request, env: Env, ctx: Ctx): Promise<Resp
         'Access-Control-Allow-Origin': '*',
       },
     });
-  const p = (JSON.parse(result.value.sidecar) as Sidecar).plugins[name!];
+  const plugins = (JSON.parse(result.value.sidecar) as Sidecar).plugins;
+  const p = Object.hasOwn(plugins, name!) ? plugins[name!] : undefined;
   if (!p)
     return html(
       404,
@@ -327,6 +328,8 @@ export async function market(request: Request, env: Env, ctx: Ctx): Promise<Resp
     zh = lang === 'zh',
     title = p.title[lang] || p.title.en,
     summary = p.summary[lang] || p.summary.en;
+  // Custom-scheme link never resolves DNS; keep legacy host so shipped v1.6.1 clients
+  // (which only match go.dshtui.com) and v1.6.2+ clients (which accept both) all open it.
   const deep = 'dshgo://go.dshtui.com/p/' + encodeURIComponent(name!);
   const labels: Record<string, string> = zh
     ? {
