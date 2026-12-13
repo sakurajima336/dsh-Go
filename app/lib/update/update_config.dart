@@ -8,8 +8,7 @@
 /// `DSH_UPDATE_MIRROR`.
 /// Beta builds carry a channel token (`--dart-define=DSH_BETA_CHANNEL_TOKEN`,
 /// put in by `tooling/build-apk.sh`): they ask the beta channel before all of
-/// that ([UpdateChannel], docs/design/share-links.md) and download from it
-/// with the token.
+/// that ([UpdateChannel]) and download from it with the token.
 ///
 /// Build-time overrides (no code change needed):
 /// - `--dart-define=DSH_UPDATE_CHANNEL=run` locks the build to the public
