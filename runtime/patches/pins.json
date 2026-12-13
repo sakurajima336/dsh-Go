@@ -446,6 +446,14 @@
         }
       }
     },
+    "fork-compaction-global-settings.diff": {
+      "0.2.2-rc.1": {
+        "node_modules/@deepseek-ai/dsh-compaction-basic/lib/index.js": {
+          "after": "2e4e0a832f7224f9a1031f806edecad1da065588dec551da9a678868a455f0ab",
+          "before": "50f2ad189f66e5828f3953acd631f42be7b078de9c85d0bc8f4e8bb339805f70"
+        }
+      }
+    },
     "fork-default-effort.diff": {
       "0.2.2-rc.1": {
         "node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js": {
@@ -3538,7 +3546,8 @@
       "piai-interrupted-responses-usage.diff",
       "piai-responses-completed-text-parts.diff",
       "piai-anthropic-delta-input.diff",
-      "piai-openai-chat-cache-evidence.diff"
+      "piai-openai-chat-cache-evidence.diff",
+      "fork-compaction-global-settings.diff"
     ],
     "ohos": [
       "cordis-effect-dispose-completion.diff",
@@ -3794,6 +3803,7 @@
       "piai-responses-completed-text-parts.diff",
       "piai-anthropic-delta-input.diff",
       "piai-openai-chat-cache-evidence.diff",
+      "fork-compaction-global-settings.diff",
       "ohos-attachment-publication.diff",
       "ohos-attachment-diagnostic.diff",
       "ohos-hap-native-libraries.diff",

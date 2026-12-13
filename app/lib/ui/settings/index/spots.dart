@@ -785,6 +785,20 @@ abstract final class Spots {
     keywords: (l) => l.searchKwVisualReplies,
     condition: SpotCondition.localHost,
   );
+  static final compactionModel = SettingSpot(
+    'compaction-model',
+    page: SettingsPageId.personalization,
+    title: (l) => l.hubCompactionModel,
+    keywords: (l) => l.searchKwCompaction,
+    condition: SpotCondition.localHost,
+  );
+  static final compactionEffort = SettingSpot(
+    'compaction-effort',
+    page: SettingsPageId.personalization,
+    title: (l) => l.hubCompactionEffort,
+    keywords: (l) => l.searchKwCompaction,
+    condition: SpotCondition.localHost,
+  );
 
   // 手机操控.
   static final phoneA11yRestore = SettingSpot(
@@ -1368,6 +1382,8 @@ final _rows = <SettingSpot>[
   Spots.phoneFiles,
   Spots.permissionPhoneConfirm,
   Spots.visualReplies,
+  Spots.compactionModel,
+  Spots.compactionEffort,
   Spots.phoneA11yRestore,
   Spots.phoneConfirm,
   Spots.phoneAutoCollapse,

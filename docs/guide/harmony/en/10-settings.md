@@ -24,6 +24,7 @@ Below the top card, **Whale Island · 3D Diorama** opens the offline 360° 3D ca
 - **Personalization** ([Open](dshgo://open/personalization)):
   - **Personal preferences** (local engine only): standing instructions for new chats; clear and save to remove them.
   - **Visual replies** (local engine only): on by default, letting the AI reply with charts, comparison cards and tappable options. Tap **Restart now** after changing it.
+  - **Context compaction** (local engine only): pick the model and thinking level compaction summarizes with; both follow the conversation by default. Applies to manual and automatic compaction, from the next compaction on.
   - **Agent presets** ([Open](dshgo://open/agent-presets)): pick the default working preset for new chats, or create, copy and edit presets. Coding presets such as **Standard mode** and **PTC mode** include `bash`, `run_code` and other command tools; pure persona presets may carry no tools at all.
 
 ## Capabilities

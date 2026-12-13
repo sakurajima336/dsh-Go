@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -5,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/l10n.dart';
 import '../performance/performance_state.dart';
 import '../secrets/secure_storage.dart';
+import '../share_code/guest_fs.dart';
 import 'provider_keys.dart';
 import 'read_list_epoch.dart';
 
@@ -30,6 +33,9 @@ class AppSettings {
     this.chatTextScale = 1.0,
     this.foldCompletedTurns = true,
     this.visualReplies = true,
+    this.compactionProvider = '',
+    this.compactionModel = '',
+    this.compactionEffort = 'follow',
     this.customProviderIds = const {},
     this.companionLightModel = 'deepseek-flash',
     this.loaded = false,
@@ -89,6 +95,17 @@ class AppSettings {
   /// Off only drops the instructions; views that arrive are still drawn.
   final bool visualReplies;
 
+  /// Global compaction model on the local engine (个性化 → 上下文压缩):
+  /// empty provider/model summarize with the conversation's own model.
+  /// Written to the guest `compaction-settings.json` the fork's compaction
+  /// patch reads; see [GuestFs.writeCompactionSettings].
+  final String compactionProvider;
+  final String compactionModel;
+
+  /// Compaction thinking: `follow` (the conversation's level), `off`, or an
+  /// explicit level (`minimal`…`max`).
+  final String compactionEffort;
+
   /// Custom providers created on the local engine whose key is kept on the
   /// phone ([ProviderKeyVault]). Known at launch, before the engine runs, so
   /// the first-run gate can tell "has a model to talk to" without it.
@@ -121,6 +138,9 @@ class AppSettings {
     double? chatTextScale,
     bool? foldCompletedTurns,
     bool? visualReplies,
+    String? compactionProvider,
+    String? compactionModel,
+    String? compactionEffort,
     Set<String>? customProviderIds,
     String? companionLightModel,
     bool? loaded,
@@ -142,6 +162,9 @@ class AppSettings {
     chatTextScale: chatTextScale ?? this.chatTextScale,
     foldCompletedTurns: foldCompletedTurns ?? this.foldCompletedTurns,
     visualReplies: visualReplies ?? this.visualReplies,
+    compactionProvider: compactionProvider ?? this.compactionProvider,
+    compactionModel: compactionModel ?? this.compactionModel,
+    compactionEffort: compactionEffort ?? this.compactionEffort,
     customProviderIds: customProviderIds ?? this.customProviderIds,
     companionLightModel: companionLightModel ?? this.companionLightModel,
     loaded: loaded ?? this.loaded,
@@ -176,6 +199,9 @@ class SettingsController extends Notifier<AppSettings> {
   static const _chatTextScaleKey = 'chat_text_scale';
   static const _foldTurnsKey = 'fold_completed_turns';
   static const _visualRepliesKey = 'visual_replies';
+  static const _compactionProviderKey = 'compaction_provider';
+  static const _compactionModelKey = 'compaction_model';
+  static const _compactionEffortKey = 'compaction_effort';
   static const _companionLightModelKey = 'companion_light_model';
   static const _secure = AppSecureStorage();
   late Future<void> _loaded;
@@ -254,10 +280,15 @@ class SettingsController extends Notifier<AppSettings> {
       chatTextScale: _knownScale(prefs?.getDouble(_chatTextScaleKey)),
       foldCompletedTurns: prefs?.getBool(_foldTurnsKey) ?? true,
       visualReplies: prefs?.getBool(_visualRepliesKey) ?? true,
+      compactionProvider: prefs?.getString(_compactionProviderKey) ?? '',
+      compactionModel: prefs?.getString(_compactionModelKey) ?? '',
+      compactionEffort: prefs?.getString(_compactionEffortKey) ?? 'follow',
       customProviderIds: creds.providerIds,
       companionLightModel: prefs?.getString(_companionLightModelKey) ?? const AppSettings().companionLightModel,
       loaded: true,
     );
+    // A reinstalled rootfs loses the guest file; the preference is the truth.
+    unawaited(_syncCompactionSettings());
   }
 
   /// Takes the keys in again once the saved credentials were cleared
@@ -358,6 +389,39 @@ class SettingsController extends Notifier<AppSettings> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_visualRepliesKey, value);
     state = state.copyWith(visualReplies: value);
+  }
+
+  /// Empty [provider]/[model] follow the conversation model. Takes effect
+  /// at the next compaction (the engine reads the guest file each time).
+  Future<void> setCompactionModel(String provider, String model) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_compactionProviderKey, provider);
+    await prefs.setString(_compactionModelKey, model);
+    state = state.copyWith(compactionProvider: provider, compactionModel: model);
+    await _syncCompactionSettings();
+  }
+
+  Future<void> setCompactionEffort(String effort) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_compactionEffortKey, effort);
+    state = state.copyWith(compactionEffort: effort);
+    await _syncCompactionSettings();
+  }
+
+  /// Mirrors the compaction settings into the local engine's guest files,
+  /// where the fork's compaction patch reads them. No rootfs yet (or a
+  /// remote-only setup): nothing to write; the next launch syncs again.
+  Future<void> _syncCompactionSettings() async {
+    try {
+      final guest = await GuestFs.local();
+      guest?.writeCompactionSettings(
+        provider: state.compactionProvider,
+        model: state.compactionModel,
+        reasoningEffort: state.compactionEffort,
+      );
+    } catch (_) {
+      // The preference is saved; the next launch syncs again.
+    }
   }
 
   Future<void> setWebPhoneLayout(bool value) async {

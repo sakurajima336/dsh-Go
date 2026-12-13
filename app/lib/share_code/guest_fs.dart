@@ -283,6 +283,23 @@ class GuestFs {
     tmp.writeAsStringSync(text, flush: true);
     tmp.renameSync(f.path);
   }
+
+  /// Global compaction settings the fork's compaction patch reads at
+  /// compaction time: `{provider, model, reasoningEffort}`, empty
+  /// provider/model follow the conversation, effort is `follow`, `off`,
+  /// or an explicit level.
+  static const compactionSettings = '$dshHome/compaction-settings.json';
+
+  void writeCompactionSettings({required String provider, required String model, required String reasoningEffort}) {
+    final f = file(compactionSettings);
+    f.parent.createSync(recursive: true);
+    final tmp = File('${f.path}.dsh-app-tmp');
+    tmp.writeAsStringSync(
+      jsonEncode({'provider': provider, 'model': model, 'reasoningEffort': reasoningEffort}),
+      flush: true,
+    );
+    tmp.renameSync(f.path);
+  }
 }
 
 /// The on-device rootfs (null before the runtime is installed). Tests
