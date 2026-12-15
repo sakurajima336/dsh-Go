@@ -1,0 +1,73 @@
+--- a/node_modules/@deepseek-ai/dsh-compaction-basic/lib/index.js
++++ b/node_modules/@deepseek-ai/dsh-compaction-basic/lib/index.js
+@@ -8,6 +8,9 @@
+ import { isDeepStrictEqual } from "node:util";
+ import { brandString } from "@deepseek-ai/dsh-brand";
+ import { SessionSeq } from "@deepseek-ai/dsh-session";
++import { readFileSync, statSync } from "node:fs";
++import { homedir } from "node:os";
++import { join } from "node:path";
+ //#region lib/types/answered-route.js
+ /**
+ * Host-only Session projection of the route that produced the latest assistant message.
+@@ -289,6 +292,32 @@
+ /** Framing that makes the replacement user message established context. */
+ const CHECKPOINT_PREAMBLE = "This is an automatically generated checkpoint condensing an earlier span of the conversation to free up context. Treat the captured context as established background and build on it without restating it. Continue the task directly from the messages that follow, without acknowledging this checkpoint.";
+ /**
++* Fork: global compaction settings the app writes to
++* `compaction-settings.json` in DSH home (`{provider, model, reasoningEffort}`).
++* Empty provider/model keep the conversation route; `reasoningEffort` is
++* `follow` (the conversation's own level), `off`, or an explicit level.
++* A missing or unreadable file means follow/follow.
++*/
++let compactionSettingsCache;
++function readCompactionSettings() {
++	const home = process.env.DSH_HOME?.trim();
++	const path = join(home ? home : join(homedir(), ".dsh"), "compaction-settings.json");
++	try {
++		const mtimeMs = statSync(path).mtimeMs;
++		if (compactionSettingsCache?.path === path && compactionSettingsCache.mtimeMs === mtimeMs) return compactionSettingsCache.value;
++		const parsed = JSON.parse(readFileSync(path, "utf8"));
++		const value = {
++			provider: typeof parsed?.provider === "string" ? parsed.provider : "",
++			model: typeof parsed?.model === "string" ? parsed.model : "",
++			reasoningEffort: typeof parsed?.reasoningEffort === "string" ? parsed.reasoningEffort : "follow"
++		};
++		compactionSettingsCache = { path, mtimeMs, value };
++		return value;
++	} catch {
++		return { provider: "", model: "", reasoningEffort: "follow" };
++	}
++}
++/**
+ * Run the default cache-reusing `ctx.llm.stream()` summarization call: replay
+ * the conversation prefix, then append the compaction instruction as the final
+ * user message so the provider's warm prefix cache is reused.
+@@ -302,10 +331,18 @@
+ */
+ async function summarizeWithLlm(ctx, config, input, agent, conversation, signal) {
+ 	dshGoRecall.denyAuxiliary(ctx, agent.session);
+-	const target = (config.summarizationProvider.length === 0 ? void 0 : {
++	const globalSettings = readCompactionSettings();
++	const globalTarget = globalSettings.provider.length === 0 || globalSettings.model.length === 0 ? void 0 : {
++		provider: globalSettings.provider,
++		model: globalSettings.model
++	};
++	const target = globalTarget ?? (config.summarizationProvider.length === 0 ? void 0 : {
+ 		provider: config.summarizationProvider,
+ 		model: config.summarizationModel
+ 	}) ?? conversation;
++	const latest = agent.session.requestHeader()?.config;
++	const effortSetting = globalSettings.reasoningEffort;
++	const reasoningEffort = effortSetting === "off" ? void 0 : effortSetting === "follow" ? (latest !== void 0 && target !== void 0 && target.provider === latest.provider && target.model === latest.model ? latest.reasoningEffort : void 0) : effortSetting;
+ 	if (target === void 0) throw new Error("no provider/model available for summarization: set both BasicCompactionConfig summarization fields, route one request, or set both AgentOptions fields");
+ 	const assembler = new BlockAssembler();
+ 	const messages = [...input.messages, deepFreeze({
+@@ -322,6 +359,7 @@
+ 		toolHistory: agent.session.toolHistory(),
+ 		...input.tools === void 0 ? {} : { tools: [...input.tools] },
+ 		maxTokens: config.maxTokens,
++		...reasoningEffort === void 0 ? {} : { reasoningEffort },
+ 		sessionId: agent.session.id,
+ 		purpose: "compaction",
+ 		...signal === void 0 ? {} : { signal }
