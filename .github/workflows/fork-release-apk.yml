@@ -11,7 +11,6 @@ permissions:
 
 env:
   FLUTTER_VERSION: 3.47.7
-  PUB_HOSTED_URL: https://pub.flutter-io.cn
   TZ: Asia/Shanghai
 
 jobs:
