@@ -25176,6 +25176,42 @@ abstract class L10n {
   /// **'工作方式'**
   String get hubPersonalizationWorkStyle;
 
+  /// No description provided for @hubCompactionSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'上下文压缩'**
+  String get hubCompactionSection;
+
+  /// No description provided for @hubCompactionModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'压缩模型'**
+  String get hubCompactionModel;
+
+  /// No description provided for @hubCompactionModelFollow.
+  ///
+  /// In zh, this message translates to:
+  /// **'跟随对话模型'**
+  String get hubCompactionModelFollow;
+
+  /// No description provided for @hubCompactionEffort.
+  ///
+  /// In zh, this message translates to:
+  /// **'压缩思考'**
+  String get hubCompactionEffort;
+
+  /// No description provided for @hubCompactionEffortFollow.
+  ///
+  /// In zh, this message translates to:
+  /// **'跟随对话'**
+  String get hubCompactionEffortFollow;
+
+  /// No description provided for @hubCompactionHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'手动和自动压缩都用这个设置，下一次压缩生效'**
+  String get hubCompactionHint;
+
   /// No description provided for @hubPrivacy.
   ///
   /// In zh, this message translates to:
@@ -25409,6 +25445,78 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'没有选择，左滑不会打开'**
   String get hubQuickPanelItemsNone;
+
+  /// No description provided for @hubBurnInGuard.
+  ///
+  /// In zh, this message translates to:
+  /// **'防烧屏'**
+  String get hubBurnInGuard;
+
+  /// No description provided for @hubBurnInGuardHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'AI 长时间输出、且你没有触碰屏幕时，黑屏只留一行「工作中」移动显示，避免烧屏；触碰任意处退出'**
+  String get hubBurnInGuardHint;
+
+  /// No description provided for @hubBurnInGuardSpots.
+  ///
+  /// In zh, this message translates to:
+  /// **'随机位置'**
+  String get hubBurnInGuardSpots;
+
+  /// No description provided for @hubBurnInGuardSpotsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'「工作中」在屏幕上、中、下之间随机换位置停留'**
+  String get hubBurnInGuardSpotsHint;
+
+  /// No description provided for @hubBurnInGuardBounce.
+  ///
+  /// In zh, this message translates to:
+  /// **'弹跳'**
+  String get hubBurnInGuardBounce;
+
+  /// No description provided for @hubBurnInGuardBounceHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'「工作中」像电视屏保图标一样在屏幕上持续弹跳'**
+  String get hubBurnInGuardBounceHint;
+
+  /// No description provided for @burnInWorking.
+  ///
+  /// In zh, this message translates to:
+  /// **'工作中'**
+  String get burnInWorking;
+
+  /// No description provided for @hubBurnInGuardOverlay.
+  ///
+  /// In zh, this message translates to:
+  /// **'悬浮窗权限'**
+  String get hubBurnInGuardOverlay;
+
+  /// No description provided for @hubBurnInGuardOverlayHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'授予「显示在其他应用上层」后，屏保能盖住其他应用的浮窗；不授予时只在应用内显示'**
+  String get hubBurnInGuardOverlayHint;
+
+  /// No description provided for @hubBurnInGuardMove.
+  ///
+  /// In zh, this message translates to:
+  /// **'移动显示'**
+  String get hubBurnInGuardMove;
+
+  /// No description provided for @hubBurnInGuardMoveHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'关掉后屏保只有纯黑画面，不显示「工作中」'**
+  String get hubBurnInGuardMoveHint;
+
+  /// No description provided for @hubBurnInGuardSpeed.
+  ///
+  /// In zh, this message translates to:
+  /// **'弹跳速度'**
+  String get hubBurnInGuardSpeed;
 
   /// No description provided for @easterEggKnockHint.
   ///
@@ -43704,6 +43812,12 @@ abstract class L10n {
   /// **'图表,卡片,可视化,选项'**
   String get searchKwVisualReplies;
 
+  /// No description provided for @searchKwCompaction.
+  ///
+  /// In zh, this message translates to:
+  /// **'压缩,上下文,摘要,compact,思考,模型'**
+  String get searchKwCompaction;
+
   /// No description provided for @searchKwTextSize.
   ///
   /// In zh, this message translates to:
@@ -44195,6 +44309,12 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'左滑,快捷入口,手势,滑动,目录,自定义目录,快捷,常用入口'**
   String get searchKwQuickPanel;
+
+  /// No description provided for @searchKwBurnInGuard.
+  ///
+  /// In zh, this message translates to:
+  /// **'防烧屏,烧屏,屏保,黑屏,工作中,屏幕保护,待机'**
+  String get searchKwBurnInGuard;
 
   /// No description provided for @searchNeedsSlimShown.
   ///

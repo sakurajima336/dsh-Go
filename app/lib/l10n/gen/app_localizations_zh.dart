@@ -13636,6 +13636,24 @@ class L10nZh extends L10n {
   String get hubPersonalizationWorkStyle => '工作方式';
 
   @override
+  String get hubCompactionSection => '上下文压缩';
+
+  @override
+  String get hubCompactionModel => '压缩模型';
+
+  @override
+  String get hubCompactionModelFollow => '跟随对话模型';
+
+  @override
+  String get hubCompactionEffort => '压缩思考';
+
+  @override
+  String get hubCompactionEffortFollow => '跟随对话';
+
+  @override
+  String get hubCompactionHint => '手动和自动压缩都用这个设置，下一次压缩生效';
+
+  @override
   String get hubPrivacy => '隐私与分享';
 
   @override
@@ -13755,6 +13773,42 @@ class L10nZh extends L10n {
 
   @override
   String get hubQuickPanelItemsNone => '没有选择，左滑不会打开';
+
+  @override
+  String get hubBurnInGuard => '防烧屏';
+
+  @override
+  String get hubBurnInGuardHint => 'AI 长时间输出、且你没有触碰屏幕时，黑屏只留一行「工作中」移动显示，避免烧屏；触碰任意处退出';
+
+  @override
+  String get hubBurnInGuardSpots => '随机位置';
+
+  @override
+  String get hubBurnInGuardSpotsHint => '「工作中」在屏幕上、中、下之间随机换位置停留';
+
+  @override
+  String get hubBurnInGuardBounce => '弹跳';
+
+  @override
+  String get hubBurnInGuardBounceHint => '「工作中」像电视屏保图标一样在屏幕上持续弹跳';
+
+  @override
+  String get burnInWorking => '工作中';
+
+  @override
+  String get hubBurnInGuardOverlay => '悬浮窗权限';
+
+  @override
+  String get hubBurnInGuardOverlayHint => '授予「显示在其他应用上层」后，屏保能盖住其他应用的浮窗；不授予时只在应用内显示';
+
+  @override
+  String get hubBurnInGuardMove => '移动显示';
+
+  @override
+  String get hubBurnInGuardMoveHint => '关掉后屏保只有纯黑画面，不显示「工作中」';
+
+  @override
+  String get hubBurnInGuardSpeed => '弹跳速度';
 
   @override
   String easterEggKnockHint(int remaining) {
@@ -23796,6 +23850,9 @@ class L10nZh extends L10n {
   String get searchKwVisualReplies => '图表,卡片,可视化,选项';
 
   @override
+  String get searchKwCompaction => '压缩,上下文,摘要,compact,思考,模型';
+
+  @override
   String get searchKwTextSize => '字号,字体,文字大小,大字,字体大小';
 
   @override
@@ -24042,6 +24099,9 @@ class L10nZh extends L10n {
 
   @override
   String get searchKwQuickPanel => '左滑,快捷入口,手势,滑动,目录,自定义目录,快捷,常用入口';
+
+  @override
+  String get searchKwBurnInGuard => '防烧屏,烧屏,屏保,黑屏,工作中,屏幕保护,待机';
 
   @override
   String get searchNeedsSlimShown => '已在精简模式里收起';
