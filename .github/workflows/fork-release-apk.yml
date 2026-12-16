@@ -89,6 +89,11 @@ jobs:
           umask 022
           echo "Signed with key alias $KEY_ALIAS"
 
+      - name: Install the NDK tawcroot pins
+        run: |
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358"
+
       - name: Build the signed arm64 APK
         run: tooling/build-apk.sh --no-companion
 
