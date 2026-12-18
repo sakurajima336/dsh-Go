@@ -321,7 +321,6 @@ class SettingsController extends Notifier<AppSettings> {
       phoneStorage: prefs?.getBool(_phoneStorageKey) ?? false,
       webPhoneLayout: prefs?.getBool(_webPhoneLayoutKey) ?? true,
       chatSuggestions: prefs?.getBool(_chatSuggestionsKey) ?? true,
-      hardwareEnterSends: prefs?.getBool(_hardwareEnterKey) ?? false,
       burnInGuard: prefs?.getBool(_burnInGuardKey) ?? true,
       burnInGuardMode: BurnInGuardMode.values.firstWhere(
         (m) => m.name == prefs?.getString(_burnInGuardModeKey),
@@ -329,9 +328,6 @@ class SettingsController extends Notifier<AppSettings> {
       ),
       burnInGuardMove: prefs?.getBool(_burnInGuardMoveKey) ?? true,
       burnInGuardSpeed: (prefs?.getDouble(_burnInGuardSpeedKey) ?? 1.0).clamp(0.5, 2.5).toDouble(),
-      chatTextScale: scale is double && ChatTextSize.isValidScale(scale) ? scale : 1.0,
-      foldCompletedTurns: prefs?.getBool(_foldTurnsKey) ?? true,
-      visualReplies: prefs?.getBool(_visualRepliesKey) ?? true,
       compactionProvider: prefs?.getString(_compactionProviderKey) ?? '',
       compactionModel: prefs?.getString(_compactionModelKey) ?? '',
       compactionEffort: prefs?.getString(_compactionEffortKey) ?? 'follow',
@@ -522,6 +518,8 @@ class SettingsController extends Notifier<AppSettings> {
     } catch (_) {
       // The preference is saved; the next launch syncs again.
     }
+  }
+
   Future<void> setHiveAcross(bool value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_hiveAcrossKey, value);
