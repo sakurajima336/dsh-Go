@@ -16445,6 +16445,24 @@ class L10nEs extends L10n {
   String get hubPersonalizationWorkStyle => 'Estilo de trabajo';
 
   @override
+  String get hubCompactionSection => 'Compresión de contexto';
+
+  @override
+  String get hubCompactionModel => 'Modelo de compresión';
+
+  @override
+  String get hubCompactionModelFollow => 'Seguir el modelo de la conversación';
+
+  @override
+  String get hubCompactionEffort => 'Pensamiento de compresión';
+
+  @override
+  String get hubCompactionEffortFollow => 'Seguir la conversación';
+
+  @override
+  String get hubCompactionHint => 'Se aplica a la compresión manual y automática, desde la próxima compresión';
+
+  @override
   String get hubPrivacy => 'Privacidad y compartir';
 
   @override
@@ -16568,6 +16586,46 @@ class L10nEs extends L10n {
 
   @override
   String get hubQuickPanelItemsNone => 'Nada seleccionado: deslizar a la izquierda no lo abrirá';
+
+  @override
+  String get hubBurnInGuard => 'Protección contra quemado';
+
+  @override
+  String get hubBurnInGuardHint =>
+      'Mientras la IA genera durante mucho tiempo y no tocas la pantalla, una pantalla negra muestra una sola etiqueta «Trabajando» en movimiento para evitar el quemado; toca en cualquier lugar para salir';
+
+  @override
+  String get hubBurnInGuardSpots => 'Posiciones aleatorias';
+
+  @override
+  String get hubBurnInGuardSpotsHint =>
+      '«Trabajando» se detiene en posiciones aleatorias entre la parte superior, central e inferior de la pantalla';
+
+  @override
+  String get hubBurnInGuardBounce => 'Rebote';
+
+  @override
+  String get hubBurnInGuardBounceHint =>
+      '«Trabajando» sigue rebotando por la pantalla como el logotipo de un protector de pantalla de TV';
+
+  @override
+  String get burnInWorking => 'Trabajando';
+
+  @override
+  String get hubBurnInGuardOverlay => 'Permiso de superposición';
+
+  @override
+  String get hubBurnInGuardOverlayHint =>
+      'Concede «Mostrar sobre otras aplicaciones» para que la protección también cubra las ventanas flotantes de otras aplicaciones; sin él, solo se muestra dentro de la aplicación';
+
+  @override
+  String get hubBurnInGuardMove => 'Etiqueta en movimiento';
+
+  @override
+  String get hubBurnInGuardMoveHint => 'Desactivado muestra una pantalla negra sin la etiqueta «Trabajando»';
+
+  @override
+  String get hubBurnInGuardSpeed => 'Velocidad de rebote';
 
   @override
   String easterEggKnockHint(int remaining) {
@@ -27289,6 +27347,9 @@ class L10nEs extends L10n {
   String get searchKwVisualReplies => 'gráficos,tarjetas,visual,opciones';
 
   @override
+  String get searchKwCompaction => 'comprimir,compresión,contexto,resumen,pensamiento,modelo';
+
+  @override
   String get searchKwTextSize => 'fuente,tamaño de fuente,tamaño de texto,texto grande';
 
   @override
@@ -27544,6 +27605,9 @@ class L10nEs extends L10n {
 
   @override
   String get searchKwQuickPanel => 'deslizar,deslizar a la izquierda,accesos directos,gesto,panel rápido,acceso rápido';
+
+  @override
+  String get searchKwBurnInGuard => 'quemado,protector de pantalla,pantalla negra,amoled,inactivo,trabajando';
 
   @override
   String get searchNeedsSlimShown => 'Oculto en modo simple';

@@ -15531,6 +15531,24 @@ class L10nJa extends L10n {
   String get hubPersonalizationWorkStyle => '作業スタイル';
 
   @override
+  String get hubCompactionSection => 'コンテキスト圧縮';
+
+  @override
+  String get hubCompactionModel => '圧縮モデル';
+
+  @override
+  String get hubCompactionModelFollow => '会話モデルに従う';
+
+  @override
+  String get hubCompactionEffort => '圧縮の思考';
+
+  @override
+  String get hubCompactionEffortFollow => '会話に従う';
+
+  @override
+  String get hubCompactionHint => '手動・自動どちらの圧縮にも適用され、次回の圧縮から有効です';
+
+  @override
   String get hubPrivacy => 'プライバシーと共有';
 
   @override
@@ -15650,6 +15668,42 @@ class L10nJa extends L10n {
 
   @override
   String get hubQuickPanelItemsNone => '項目が選択されていないため、左スワイプしても開きません';
+
+  @override
+  String get hubBurnInGuard => '焼き付き防止';
+
+  @override
+  String get hubBurnInGuardHint => 'AIの出力が長く続き画面に触れていない間、黒画面に「作業中」の文字だけを移動表示して焼き付きを防ぎます。どこかに触れると終了します';
+
+  @override
+  String get hubBurnInGuardSpots => 'ランダム位置';
+
+  @override
+  String get hubBurnInGuardSpotsHint => '「作業中」が画面の上・中・下のランダムな位置に留まります';
+
+  @override
+  String get hubBurnInGuardBounce => 'バウンス';
+
+  @override
+  String get hubBurnInGuardBounceHint => '「作業中」がテレビのスクリーンセーバーのように画面上を跳ね続けます';
+
+  @override
+  String get burnInWorking => '作業中';
+
+  @override
+  String get hubBurnInGuardOverlay => 'オーバーレイ権限';
+
+  @override
+  String get hubBurnInGuardOverlayHint => '「他のアプリの上に表示」を許可すると、他のアプリのフローティングウィンドウも覆えます。許可しない場合はアプリ内でのみ表示されます';
+
+  @override
+  String get hubBurnInGuardMove => '移動表示';
+
+  @override
+  String get hubBurnInGuardMoveHint => 'オフにすると真っ黒な画面のみで「作業中」は表示されません';
+
+  @override
+  String get hubBurnInGuardSpeed => 'バウンス速度';
 
   @override
   String easterEggKnockHint(int remaining) {
@@ -25777,6 +25831,9 @@ class L10nJa extends L10n {
   String get searchKwVisualReplies => 'グラフ,カード,ビジュアル,オプション';
 
   @override
+  String get searchKwCompaction => '圧縮,コンテキスト,要約,compact,思考,モデル';
+
+  @override
   String get searchKwTextSize => '文字サイズ,フォント,フォントサイズ,大きな文字';
 
   @override
@@ -26026,6 +26083,9 @@ class L10nJa extends L10n {
 
   @override
   String get searchKwQuickPanel => '左スワイプ,クイックアクセス,ジェスチャー,スワイプ,ショートカット,よく使う入口';
+
+  @override
+  String get searchKwBurnInGuard => '焼き付き,スクリーンセーバー,黒画面,amoled,待機,作業中';
 
   @override
   String get searchNeedsSlimShown => 'シンプルモードで非表示になっています';
