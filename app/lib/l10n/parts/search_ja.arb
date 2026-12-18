@@ -127,5 +127,7 @@
   "searchNeedsSlimShown": "シンプルモードで非表示になっています",
   "searchKwSlimMode": "シンプル,簡潔,非表示,機能が多い,コンパニオン,ルーム,タバーン,デスクトップペット,クジラ島,コミュニティ,フォーラム",
   "searchKwAgents": "エージェント,Claude,Codex,Antigravity,agy,外部エージェント,エージェントログイン,権限モード",
-  "searchKwAgentChannels": "カスタムチャンネル,サードパーティチャンネル,リレー,APIキー,公式ログイン,OAuth,ローカルゲートウェイ,チャンネル切替"
+  "searchKwAgentChannels": "カスタムチャンネル,サードパーティチャンネル,リレー,APIキー,公式ログイン,OAuth,ローカルゲートウェイ,チャンネル切替",
+  "searchKwCompaction": "圧縮,コンテキスト,要約,compact,思考,モデル",
+  "searchKwBurnInGuard": "焼き付き,スクリーンセーバー,黒画面,amoled,待機,作業中"
 }

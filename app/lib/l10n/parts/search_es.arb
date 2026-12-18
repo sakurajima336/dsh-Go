@@ -127,5 +127,7 @@
   "searchNeedsSlimShown": "Oculto en modo simple",
   "searchKwSlimMode": "simple,simplificar,ocultar,reducir,demasiadas funciones,compañero,sala,taberna,mascota,Isla de la Ballena,comunidad,foro",
   "searchKwAgents": "agentes,Claude,Codex,Antigravity,agy,agente externo,inicio de sesión de agente,modo de permisos",
-  "searchKwAgentChannels": "canal personalizado,canal de terceros,retransmisor,agregador,clave API,inicio de sesión oficial,OAuth,puerta de enlace local,cambiar canal"
+  "searchKwAgentChannels": "canal personalizado,canal de terceros,retransmisor,agregador,clave API,inicio de sesión oficial,OAuth,puerta de enlace local,cambiar canal",
+  "searchKwCompaction": "comprimir,compresión,contexto,resumen,pensamiento,modelo",
+  "searchKwBurnInGuard": "quemado,protector de pantalla,pantalla negra,amoled,inactivo,trabajando"
 }
