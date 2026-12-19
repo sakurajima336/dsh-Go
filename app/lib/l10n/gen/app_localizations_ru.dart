@@ -17250,45 +17250,6 @@ class L10nRu extends L10n {
   String get hubQuickPanelItemsNone => 'Ничего не выбрано: свайп влево не откроет меню';
 
   @override
-  String get hubBurnInGuard => 'Защита от выгорания';
-
-  @override
-  String get hubBurnInGuardHint =>
-      'Пока ИИ долго выводит текст и вы не касаетесь экрана, на чёрном экране перемещается одна надпись «Работает», чтобы предотвратить выгорание; коснитесь в любом месте, чтобы выйти';
-
-  @override
-  String get hubBurnInGuardSpots => 'Случайные позиции';
-
-  @override
-  String get hubBurnInGuardSpotsHint => '«Работает» задерживается в случайных местах вверху, посередине и внизу экрана';
-
-  @override
-  String get hubBurnInGuardBounce => 'Отскок';
-
-  @override
-  String get hubBurnInGuardBounceHint =>
-      '«Работает» постоянно отскакивает по экрану, как логотип в заставке телевизора';
-
-  @override
-  String get burnInWorking => 'Работает';
-
-  @override
-  String get hubBurnInGuardOverlay => 'Разрешение на оверлей';
-
-  @override
-  String get hubBurnInGuardOverlayHint =>
-      'Разрешите «Поверх других приложений», чтобы защита могла перекрывать плавающие окна других приложений; без него она показывается только внутри приложения';
-
-  @override
-  String get hubBurnInGuardMove => 'Перемещающаяся надпись';
-
-  @override
-  String get hubBurnInGuardMoveHint => 'Выкл — просто чёрный экран без надписи «Работает»';
-
-  @override
-  String get hubBurnInGuardSpeed => 'Скорость отскока';
-
-  @override
   String easterEggKnockHint(int remaining) {
     String _temp0 = intl.Intl.pluralLogic(
       remaining,
@@ -28538,9 +28499,6 @@ class L10nRu extends L10n {
 
   @override
   String get searchKwQuickPanel => 'свайп,свайп влево,быстрые действия,жест,быстрая панель,быстрый доступ';
-
-  @override
-  String get searchKwBurnInGuard => 'выгорание,заставка,чёрный экран,amoled,ожидание,работает';
 
   @override
   String get searchNeedsSlimShown => 'Скрыто в простом режиме';

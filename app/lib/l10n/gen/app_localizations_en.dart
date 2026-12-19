@@ -16509,45 +16509,6 @@ class L10nEn extends L10n {
   String get hubQuickPanelItemsNone => 'Nothing chosen: a left swipe won\'t open it';
 
   @override
-  String get hubBurnInGuard => 'Burn-in guard';
-
-  @override
-  String get hubBurnInGuardHint =>
-      'While AI output runs long and you don\'t touch the screen, a black screen shows one moving “Working” label to prevent burn-in; touch anywhere to exit';
-
-  @override
-  String get hubBurnInGuardSpots => 'Random positions';
-
-  @override
-  String get hubBurnInGuardSpotsHint =>
-      '“Working” dwells at random spots between the top, middle and bottom of the screen';
-
-  @override
-  String get hubBurnInGuardBounce => 'Bouncing';
-
-  @override
-  String get hubBurnInGuardBounceHint => '“Working” keeps bouncing around the screen like a TV screensaver logo';
-
-  @override
-  String get burnInWorking => 'Working';
-
-  @override
-  String get hubBurnInGuardOverlay => 'Overlay permission';
-
-  @override
-  String get hubBurnInGuardOverlayHint =>
-      'Grant “Display over other apps” so the guard can also cover other apps\' floating windows; without it, the guard only shows inside the app';
-
-  @override
-  String get hubBurnInGuardMove => 'Moving label';
-
-  @override
-  String get hubBurnInGuardMoveHint => 'Off shows a plain black screen with no “Working” label';
-
-  @override
-  String get hubBurnInGuardSpeed => 'Bounce speed';
-
-  @override
   String easterEggKnockHint(int remaining) {
     String _temp0 = intl.Intl.pluralLogic(
       remaining,
@@ -27386,9 +27347,6 @@ class L10nEn extends L10n {
 
   @override
   String get searchKwQuickPanel => 'swipe,left swipe,shortcuts,gesture,quick panel,quick access';
-
-  @override
-  String get searchKwBurnInGuard => 'burn-in,screen saver,black screen,amoled,idle,working';
 
   @override
   String get searchNeedsSlimShown => 'Put away in Simple mode';

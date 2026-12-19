@@ -15821,43 +15821,6 @@ class L10nKo extends L10n {
   String get hubQuickPanelItemsNone => '선택된 항목이 없어 왼쪽 스와이프로 열리지 않아요';
 
   @override
-  String get hubBurnInGuard => '번인 방지';
-
-  @override
-  String get hubBurnInGuardHint =>
-      'AI 출력이 오래 이어지고 화면을 만지지 않는 동안, 검은 화면에 움직이는 「작업 중」 글자 하나만 표시해 번인을 방지합니다. 아무 곳이나 만지면 종료됩니다';
-
-  @override
-  String get hubBurnInGuardSpots => '무작위 위치';
-
-  @override
-  String get hubBurnInGuardSpotsHint => '「작업 중」이 화면 상·중·하의 무작위 위치에 머무릅니다';
-
-  @override
-  String get hubBurnInGuardBounce => '튕기기';
-
-  @override
-  String get hubBurnInGuardBounceHint => '「작업 중」이 TV 화면 보호기 로고처럼 화면 위를 계속 튕깁니다';
-
-  @override
-  String get burnInWorking => '작업 중';
-
-  @override
-  String get hubBurnInGuardOverlay => '오버레이 권한';
-
-  @override
-  String get hubBurnInGuardOverlayHint => '「다른 앱 위에 표시」를 허용하면 다른 앱의 플로팅 창도 덮을 수 있습니다. 허용하지 않으면 앱 안에서만 표시됩니다';
-
-  @override
-  String get hubBurnInGuardMove => '이동 표시';
-
-  @override
-  String get hubBurnInGuardMoveHint => '끄면 「작업 중」 없이 검은 화면만 표시됩니다';
-
-  @override
-  String get hubBurnInGuardSpeed => '튕기기 속도';
-
-  @override
   String easterEggKnockHint(int remaining) {
     return '$remaining번 더 두드려 보세요';
   }
@@ -26264,9 +26227,6 @@ class L10nKo extends L10n {
 
   @override
   String get searchKwQuickPanel => '왼쪽 스와이프,빠른 실행,제스처,스와이프,메뉴,사용자 지정 메뉴,단축키,quick panel';
-
-  @override
-  String get searchKwBurnInGuard => '번인,화면 보호기,검은 화면,amoled,대기,작업 중';
 
   @override
   String get searchNeedsSlimShown => '간편 모드에서 숨겨져 있어요';
