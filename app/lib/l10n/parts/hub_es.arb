@@ -283,17 +283,5 @@
   "hubCompactionModelFollow": "Seguir el modelo de la conversación",
   "hubCompactionEffort": "Pensamiento de compresión",
   "hubCompactionEffortFollow": "Seguir la conversación",
-  "hubCompactionHint": "Se aplica a la compresión manual y automática, desde la próxima compresión",
-  "hubBurnInGuard": "Protección contra quemado",
-  "hubBurnInGuardHint": "Mientras la IA genera durante mucho tiempo y no tocas la pantalla, una pantalla negra muestra una sola etiqueta «Trabajando» en movimiento para evitar el quemado; toca en cualquier lugar para salir",
-  "hubBurnInGuardSpots": "Posiciones aleatorias",
-  "hubBurnInGuardSpotsHint": "«Trabajando» se detiene en posiciones aleatorias entre la parte superior, central e inferior de la pantalla",
-  "hubBurnInGuardBounce": "Rebote",
-  "hubBurnInGuardBounceHint": "«Trabajando» sigue rebotando por la pantalla como el logotipo de un protector de pantalla de TV",
-  "burnInWorking": "Trabajando",
-  "hubBurnInGuardOverlay": "Permiso de superposición",
-  "hubBurnInGuardOverlayHint": "Concede «Mostrar sobre otras aplicaciones» para que la protección también cubra las ventanas flotantes de otras aplicaciones; sin él, solo se muestra dentro de la aplicación",
-  "hubBurnInGuardMove": "Etiqueta en movimiento",
-  "hubBurnInGuardMoveHint": "Desactivado muestra una pantalla negra sin la etiqueta «Trabajando»",
-  "hubBurnInGuardSpeed": "Velocidad de rebote"
+  "hubCompactionHint": "Se aplica a la compresión manual y automática, desde la próxima compresión"
 }

@@ -28,10 +28,6 @@ class AppSettings {
     this.webPhoneLayout = true,
     this.chatSuggestions = true,
     this.hardwareEnterSends = false,
-    this.burnInGuard = true,
-    this.burnInGuardMode = BurnInGuardMode.spots,
-    this.burnInGuardMove = true,
-    this.burnInGuardSpeed = 1.0,
     this.chatTextScale = 1.0,
     this.foldCompletedTurns = true,
     this.visualReplies = true,
@@ -75,18 +71,6 @@ class AppSettings {
 
   /// Hardware Enter sends; Shift+Enter and the software keyboard still insert newlines.
   final bool hardwareEnterSends;
-
-  /// 长任务输出且长时间无触碰时，用纯黑屏保盖住界面防烧屏。
-  final bool burnInGuard;
-
-  /// 屏保里「工作中」的移动方式。
-  final BurnInGuardMode burnInGuardMode;
-
-  /// 屏保是否显示并移动「工作中」；关掉后屏保只有纯黑画面。
-  final bool burnInGuardMove;
-
-  /// 弹跳模式的速度倍率（0.5–2.5）。
-  final double burnInGuardSpeed;
 
   /// Applied after system scaling to chat content only, not the header or composer.
   final double chatTextScale;
@@ -152,10 +136,6 @@ class AppSettings {
     bool? webPhoneLayout,
     bool? chatSuggestions,
     bool? hardwareEnterSends,
-    bool? burnInGuard,
-    BurnInGuardMode? burnInGuardMode,
-    bool? burnInGuardMove,
-    double? burnInGuardSpeed,
     double? chatTextScale,
     bool? foldCompletedTurns,
     bool? visualReplies,
@@ -180,10 +160,6 @@ class AppSettings {
     webPhoneLayout: webPhoneLayout ?? this.webPhoneLayout,
     chatSuggestions: chatSuggestions ?? this.chatSuggestions,
     hardwareEnterSends: hardwareEnterSends ?? this.hardwareEnterSends,
-    burnInGuard: burnInGuard ?? this.burnInGuard,
-    burnInGuardMode: burnInGuardMode ?? this.burnInGuardMode,
-    burnInGuardMove: burnInGuardMove ?? this.burnInGuardMove,
-    burnInGuardSpeed: burnInGuardSpeed ?? this.burnInGuardSpeed,
     chatTextScale: chatTextScale ?? this.chatTextScale,
     foldCompletedTurns: foldCompletedTurns ?? this.foldCompletedTurns,
     visualReplies: visualReplies ?? this.visualReplies,
@@ -199,9 +175,6 @@ class AppSettings {
     loaded: loaded ?? this.loaded,
   );
 }
-
-/// 防烧屏屏保里「工作中」的移动方式：随机位置，或满屏弹跳。
-enum BurnInGuardMode { spots, bounce }
 
 /// Settings show the logical bodyLarge size; preferences keep the original ratio.
 abstract final class ChatTextSize {
@@ -222,10 +195,6 @@ class SettingsController extends Notifier<AppSettings> {
   static const _automaticDiagnosticsKey = 'automatic_diagnostics';
   static const _phoneStorageKey = 'phone_storage';
   static const _webPhoneLayoutKey = 'web_phone_layout';
-  static const _burnInGuardKey = 'burn_in_guard';
-  static const _burnInGuardModeKey = 'burn_in_guard_mode';
-  static const _burnInGuardMoveKey = 'burn_in_guard_move';
-  static const _burnInGuardSpeedKey = 'burn_in_guard_speed';
   static const _chatSuggestionsKey = 'chat_suggestions';
   static const _hardwareEnterKey = 'hardware_enter_sends';
   static const _chatTextScaleKey = 'chat_text_scale';
@@ -321,13 +290,7 @@ class SettingsController extends Notifier<AppSettings> {
       phoneStorage: prefs?.getBool(_phoneStorageKey) ?? false,
       webPhoneLayout: prefs?.getBool(_webPhoneLayoutKey) ?? true,
       chatSuggestions: prefs?.getBool(_chatSuggestionsKey) ?? true,
-      burnInGuard: prefs?.getBool(_burnInGuardKey) ?? true,
-      burnInGuardMode: BurnInGuardMode.values.firstWhere(
-        (m) => m.name == prefs?.getString(_burnInGuardModeKey),
-        orElse: () => BurnInGuardMode.spots,
       ),
-      burnInGuardMove: prefs?.getBool(_burnInGuardMoveKey) ?? true,
-      burnInGuardSpeed: (prefs?.getDouble(_burnInGuardSpeedKey) ?? 1.0).clamp(0.5, 2.5).toDouble(),
       compactionProvider: prefs?.getString(_compactionProviderKey) ?? '',
       compactionModel: prefs?.getString(_compactionModelKey) ?? '',
       compactionEffort: prefs?.getString(_compactionEffortKey) ?? 'follow',
@@ -536,30 +499,6 @@ class SettingsController extends Notifier<AppSettings> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_webPhoneLayoutKey, value);
     state = state.copyWith(webPhoneLayout: value);
-  }
-
-  Future<void> setBurnInGuard(bool value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_burnInGuardKey, value);
-    state = state.copyWith(burnInGuard: value);
-  }
-
-  Future<void> setBurnInGuardMode(BurnInGuardMode value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_burnInGuardModeKey, value.name);
-    state = state.copyWith(burnInGuardMode: value);
-  }
-
-  Future<void> setBurnInGuardMove(bool value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_burnInGuardMoveKey, value);
-    state = state.copyWith(burnInGuardMove: value);
-  }
-
-  Future<void> setBurnInGuardSpeed(double value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(_burnInGuardSpeedKey, value.clamp(0.5, 2.5).toDouble());
-    state = state.copyWith(burnInGuardSpeed: value.clamp(0.5, 2.5).toDouble());
   }
 
   Future<void> setHardwareEnterSends(bool value) async {

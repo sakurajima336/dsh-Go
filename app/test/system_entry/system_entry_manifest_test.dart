@@ -106,7 +106,5 @@ void main() {
     final activity = File('android/app/src/main/kotlin/io/github/sakurajima336/dsh_app/MainActivity.kt')
         .readAsStringSync();
     expect(activity, contains('override fun getMetaData()'));
-    // fork: the burn-in guard plugin is registered in MainActivity, not the engine.
-    expect(activity, contains('BurnInGuardPlugin()'));
   });
 }

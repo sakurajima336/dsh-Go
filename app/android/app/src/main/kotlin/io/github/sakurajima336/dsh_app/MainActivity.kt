@@ -50,12 +50,7 @@ class MainActivity : FlutterActivity() {
      * notifications. Plugins are registered once, with the engine.
      */
     override fun provideFlutterEngine(context: Context): FlutterEngine =
-        DshFlutterEngine.getOrCreate(context).also { engine ->
-            // fork: 防烧屏原生悬浮窗插件，上游没有；getOrCreate 返回缓存引擎，
-            // provideFlutterEngine 在 Activity 重建时可能再调一次，has() 避免重复注册。
-            val burnIn = io.github.sakurajima336.dsh_app.burnin.BurnInGuardPlugin::class.java
-            if (!engine.plugins.has(burnIn)) engine.plugins.add(io.github.sakurajima336.dsh_app.burnin.BurnInGuardPlugin())
-        }
+        DshFlutterEngine.getOrCreate(context)
 
     override fun shouldDestroyEngineWithHost(): Boolean = false
 
