@@ -23,7 +23,10 @@ export function managerCommand(name, { env = process.env } = {}) {
   const rawPath = env[pathKeyOf(env)] ?? '';
   const pathDirs = splitPathEnv(rawPath);
   const home = homedir();
-  const fallbackDirs = rawPath === '' ? [] : (process.platform === 'win32'
+  // Tests pin PATH to fake managers; DSH_MANAGER_PATH_ONLY keeps the
+  // well-known fallback dirs (e.g. /usr/local/bin) from leaking a real
+  // package manager into those fixtures.
+  const fallbackDirs = rawPath === '' || env.DSH_MANAGER_PATH_ONLY ? [] : (process.platform === 'win32'
     ? [
       env.APPDATA && join(env.APPDATA, 'npm'),
       env.PNPM_HOME,
