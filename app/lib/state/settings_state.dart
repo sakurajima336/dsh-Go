@@ -290,7 +290,6 @@ class SettingsController extends Notifier<AppSettings> {
       phoneStorage: prefs?.getBool(_phoneStorageKey) ?? false,
       webPhoneLayout: prefs?.getBool(_webPhoneLayoutKey) ?? true,
       chatSuggestions: prefs?.getBool(_chatSuggestionsKey) ?? true,
-      ),
       compactionProvider: prefs?.getString(_compactionProviderKey) ?? '',
       compactionModel: prefs?.getString(_compactionModelKey) ?? '',
       compactionEffort: prefs?.getString(_compactionEffortKey) ?? 'follow',
